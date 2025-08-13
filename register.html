@@ -266,21 +266,41 @@
         }
 
         // Handle the registration form submission
-        document.getElementById('registerForm').addEventListener('submit', function(event) {
-            event.preventDefault(); // Prevent the default form submission
-            
-            const name = document.getElementById('name').value;
-            const email = document.getElementById('email').value;
-            const password = document.getElementById('password').value;
-            
-            // For this demonstration, we'll just check if the fields are filled.
-            // In a real application, you would send this data to a server for account creation.
-            if (name && email && password) {
-                showModal('Registration successful! Welcome to SatSight.');
-            } else {
-                showModal('Please fill in all the required fields.');
-            }
+        document.getElementById('registerForm').addEventListener('submit', async function(event) {
+    event.preventDefault();
+
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    try {
+        const response = await fetch("http://127.0.0.1:8000/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ name, email, password })
         });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            // Show success message
+            alert(data.message);
+
+            // Redirect to login.html after 1 second
+            setTimeout(() => {
+                window.location.href = "login.html";
+            }, 1000);
+        } else {
+            alert(data.detail || "Registration failed");
+        }
+    } catch (error) {
+        console.error(error);
+        alert("Error connecting to server");
+    }
+});
+
         
         // Function to hide the loading overlay and show the registration form
         const hideLoadingOverlay = () => {

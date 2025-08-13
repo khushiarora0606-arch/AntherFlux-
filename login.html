@@ -264,18 +264,45 @@
         }
 
         // Handle the login form submission
-        document.getElementById('loginForm').addEventListener('submit', function(event) {
-            event.preventDefault(); // Prevent the default form submission
-            
+        document.getElementById('loginForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+
             const username = document.getElementById('username').value;
             const password = document.getElementById('password').value;
-            
-            // In a real application, you would send this to a server for authentication.
-            // For this demonstration, we'll just show a success message.
-            if (username && password) {
-                showModal('Login successful! Welcome to SatSight.');
-            } else {
+
+            if (!username || !password) {
                 showModal('Please enter both username and password.');
+                return;
+            }
+
+            try {
+                const response = await fetch("http://127.0.0.1:8000/token", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    body: new URLSearchParams({
+                        username: username,
+                        password: password
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log("JWT token:", data.access_token);
+
+                    // Store token in localStorage for future API requests
+                    localStorage.setItem("access_token", data.access_token);
+
+                    // Redirect to home.html
+                    window.location.href = "home.html";
+                } else {
+                    const errData = await response.json();
+                    showModal(errData.detail || 'Login failed. Please check credentials.');
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                showModal('Error connecting to server.');
             }
         });
         
@@ -300,6 +327,11 @@
             setTimeout(() => {
                 hideLoadingOverlay();
             }, 3000); // 3-second delay
+        };
+
+    </script>
+</body>
+</html>
         };
 
     </script>
