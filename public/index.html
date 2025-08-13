@@ -1,0 +1,92 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Upload 2 Images → Cloudinary & Analyze (FastAPI)</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 2rem; }
+input { margin-top: 0.5rem; display: block; }
+button { margin-top: 1rem; }
+.out { margin-top: 1rem; }
+a { word-break: break-all; }
+pre { background: #f4f4f4; padding: 1rem; overflow-x: auto; }
+img { max-width: 300px; margin: 0.5rem 0; border: 1px solid #ccc; }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+</style>
+</head>
+<body>
+<h1>Upload 2 Images</h1>
+<form id="form">
+    <label>Image 1:
+        <input type="file" name="image1" accept="image/*" required>
+    </label>
+    <label>Image 2:
+        <input type="file" name="image2" accept="image/*" required>
+    </label>
+    <button type="submit">Upload & Analyze</button>
+</form>
+<div class="out" id="out"></div>
+
+<script>
+document.getElementById("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const out = document.getElementById("out");
+    const button = e.target.querySelector("button");
+    button.disabled = true;
+    out.textContent = "Uploading and analyzing...";
+
+    const fd = new FormData(e.target);
+
+    try {
+        const res = await fetch("/upload", {
+            method: "POST",
+            body: fd
+        });
+        const data = await res.json();
+
+        if (!res.ok) throw new Error(data.detail || "Upload failed");
+
+        // Safe extraction
+        const u1 = data.image_a_url || "";
+        const u2 = data.image_b_url || "";
+        const changeMask = data.change_mask_url || "";
+        const analysis = data.analysis || "";
+
+        // Build uploaded images HTML
+        let urlsHtml = "";
+        if (u1 && u2) {
+            urlsHtml = `
+                <p><strong>Uploaded Images:</strong></p>
+                <p><a href="${u1}" target="_blank">${u1}</a><br>
+                <img src="${u1}" alt="Image 1"></p>
+
+                <p><a href="${u2}" target="_blank">${u2}</a><br>
+                <img src="${u2}" alt="Image 2"></p>
+            `;
+        }
+
+        if (changeMask) {
+            urlsHtml += `
+                <p><strong>Change Mask:</strong></p>
+                <p><a href="${changeMask}" target="_blank">${changeMask}</a><br>
+                <img src="${changeMask}" alt="Change Mask"></p>
+            `;
+        }
+
+        // Build analysis HTML
+        const analysisHtml = analysis ? `
+            <p><strong>Analysis Report:</strong></p>
+            <pre>${analysis}</pre>
+        ` : "";
+
+        out.innerHTML = urlsHtml + analysisHtml;
+
+    } catch (err) {
+        out.textContent = "Error: " + err.message;
+    } finally {
+        button.disabled = false;
+    }
+});
+</script>
+</body>
+</html>
