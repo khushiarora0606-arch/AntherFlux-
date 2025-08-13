@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SatSight - Satellite Intelligence</title>
+    <!-- Google Fonts: Orbitron for headings, Inter for body text -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            /* Muted, professional dark theme */
+            --bg-color-start: #0a081a;
+            --bg-color-end: #1a1631;
+            --card-bg-dark: rgba(34, 30, 63, 0.7); /* Semi-transparent */
+            --text-light: #d8d6ff;
+            --primary-color: #00e0e0; /* Muted Cyan */
+            --accent-purple: #9d25c1; /* Muted Magenta */
+            --accent-glow: #e21ad8; /* For subtle glow effects */
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text-light);
+            min-height: 100vh;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            transition: background-image 1s ease-in-out;
+        }
+
+        /* Background Images for each page */
+        .bg-home {
+            background-image: url('http://googleusercontent.com/file_content/uploaded:image_655ac0.jpg-8ed9fb51-5289-4477-bded-36d206b2ce4d');
+        }
+        .bg-dashboard {
+            background-image: url('http://googleusercontent.com/file_content/uploaded:image_655a0a.jpg-f817068c-4842-43ad-8c3e-1f01e206a9e4');
+        }
+        .bg-before-after {
+            background-image: url('http://googleusercontent.com/file_content/uploaded:image_655a26.jpg-e53a8792-f39c-45ca-b8bb-88c74cd1b995');
+        }
+        .bg-map-analysis {
+            background-image: url('http://googleusercontent.com/file_content/uploaded:image_655a67.jpg-9ad605f9-cc02-447d-ba65-048e247b9a78');
+        }
+        .bg-about {
+            background-image: url('https://placehold.co/1920x1080/0d0e2e/e0e0e0?text=About+Page+Background');
+        }
+        
+        /* Dark overlay for better text readability */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1;
+        }
+
+        /* Set a higher z-index for all main content */
+        header, .page-content {
+            position: relative;
+            z-index: 10;
+        }
+        
+        /* Custom scrollbar for webkit browsers */
+        ::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(34, 30, 63, 0.7);
+            border-radius: 9999px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background-color: var(--primary-color);
+            border-radius: 9999px;
+            border: 2px solid rgba(34, 30, 63, 0.7);
+        }
+
+        .gradient-text {
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gradient-button {
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-purple));
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 224, 224, 0.2);
+        }
+        .gradient-button:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 6px 15px rgba(0, 224, 224, 0.4);
+        }
+        
+        .card {
+            background: rgba(34, 30, 63, 0.7);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--accent-purple);
+            box-shadow: 0 0 20px rgba(157, 37, 193, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 0 30px rgba(157, 37, 193, 0.5), 0 0 10px rgba(0, 224, 224, 0.5);
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .feature-icon {
+            width: 24px;
+            height: 24px;
+            min-width: 24px;
+            min-height: 24px;
+            background-color: var(--primary-color);
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='currentColor'%3E%3Cpath d='M9 16.17l-4.17-4.17L3.5 13.5l5.5 5.5 12-12-1.41-1.41z'/%3E%3C/svg%3E");
+            mask-size: cover;
+            mask-repeat: no-repeat;
+            -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='currentColor'%3E%3Cpath d='M9 16.17l-4.17-4.17L3.5 13.5l5.5 5.5 12-12-1.41-1.41z'/%3E%3C/svg%3E");
+            -webkit-mask-size: cover;
+            -webkit-mask-repeat: no-repeat;
+            margin-right: 1rem;
+        }
+
+        /* Hide all pages by default */
+        .page-content {
+            display: none;
+        }
+
+        /* Show the active page */
+        .page-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="antialiased bg-home">
+
+    <!-- Header Navigation -->
+    <header class="py-4 px-6 md:px-12 flex justify-between items-center bg-gray-900 bg-opacity-30 backdrop-filter backdrop-blur-sm shadow-lg sticky top-0 z-50">
+        <!-- Logo -->
+        <div class="flex items-center space-x-2">
+            <!-- Icon placeholder -->
+            <div class="w-8 h-8 rounded-full bg-primary-color flex items-center justify-center font-bold text-gray-900 font-orbitron">N</div>
+            <span class="text-2xl font-bold font-orbitron text-white">NanSight</span>
+        </div>
+        
+        <!-- Navigation Links -->
+        <nav class="hidden md:flex space-x-8">
+            <a href="#" onclick="showPage('homepage')" class="text-white hover:text-primary-color transition-colors duration-300 font-semibold">Home</a>
+            <a href="#" onclick="showPage('dashboard-page')" class="text-white hover:text-primary-color transition-colors duration-300 font-semibold">Dashboard</a>
+            <a href="#" onclick="showPage('before-after-page')" class="text-white hover:text-primary-color transition-colors duration-300 font-semibold">Before/After</a>
+            <a href="#" onclick="showPage('map-analysis-page')" class="text-white hover:text-primary-color transition-colors duration-300 font-semibold">Map Analysis</a>
+            <a href="#" onclick="showPage('about-page')" class="text-white hover:text-primary-color transition-colors duration-300 font-semibold">About</a>
+        </nav>
+
+        <!-- Right side user/login info -->
+        <div class="hidden md:flex items-center space-x-4">
+            <a href="#" class="text-sm font-semibold text-white hover:text-primary-color transition-colors duration-300">khushiarora0606</a>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <div id="page-container">
+
+        <!-- Home Page Content -->
+        <main id="homepage" class="page-content active container mx-auto px-4 md:px-0 py-16 flex flex-col items-center text-center">
+            <!-- Hero Section -->
+            <div class="max-w-4xl mx-auto mb-16">
+                <h1 class="text-5xl md:text-6xl font-bold font-orbitron leading-tight mb-4">
+                    Satellite Intelligence
+                    <br>
+                    <span class="gradient-text">Made Simple</span>
+                </h1>
+                <p class="text-xl text-slate-300 mb-8 max-w-2xl mx-auto">
+                    Unlock the power of satellite imagery with our AI-driven platform. Analyze environmental changes, monitor infrastructure, and gain insights from space-based data with unprecedented accuracy.
+                </p>
+                <a href="#" onclick="showPage('dashboard-page')" class="gradient-button text-white font-bold py-4 px-12 rounded-full shadow-lg inline-block text-lg font-orbitron">
+                    Go to Dashboard
+                </a>
+            </div>
+            
+            <!-- Powerful Analysis Tools Section -->
+            <div class="w-full max-w-5xl flex flex-col md:flex-row items-center md:items-start justify-center p-8 rounded-3xl card">
+                <div class="flex-1 md:pr-8 text-left">
+                    <h2 class="text-3xl font-bold text-white mb-6 font-orbitron">
+                        Powerful Analysis Tools
+                    </h2>
+                    <div class="space-y-4">
+                        <div class="feature-item">
+                            <div class="feature-icon"></div>
+                            <span class="text-lg text-slate-200">Before/After Image Comparison</span>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon"></div>
+                            <span class="text-lg text-slate-200">Interactive Map Analysis</span>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon"></div>
+                            <span class="text-lg text-slate-200">AI-Powered Explanations</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Placeholder for visual content -->
+                <div class="flex-1 mt-8 md:mt-0 p-4 rounded-xl bg-gray-800 bg-opacity-50 flex items-center justify-center min-h-[250px] border border-gray-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.5L22 7.5z"></path>
+                        <path d="M22 7.5H16V2"></path>
+                    </svg>
+                </div>
+            </div>
+        </main>
+
+        <!-- Dashboard Page Content (Hidden by default) -->
+        <div id="dashboard-page" class="page-content container mx-auto px-4 md:px-0 py-16">
+            <h1 class="text-4xl font-bold text-white mb-8 font-orbitron">Welcome back, khushiarora0606!</h1>
+            <p class="text-lg text-slate-300 mb-12">Ready to analyze satellite imagery? Choose your analysis method below.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="card p-6">
+                    <p class="text-2xl font-bold">47</p>
+                    <p class="text-sm text-slate-400">Analyses Completed</p>
+                </div>
+                <div class="card p-6">
+                    <p class="text-2xl font-bold">2.3s</p>
+                    <p class="text-sm text-slate-400">Processing Time</p>
+                </div>
+                <div class="card p-6">
+                    <p class="text-2xl font-bold">94.2%</p>
+                    <p class="text-sm text-slate-400">Accuracy Rate</p>
+                </div>
+                <div class="card p-6">
+                    <p class="text-2xl font-bold">12</p>
+                    <p class="text-sm text-slate-400">Active Sessions</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div class="card p-8 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold font-orbitron mb-4">Before/After Analysis</h2>
+                        <p class="text-md text-slate-300">Upload two satellite images to detect and analyze changes over time.</p>
+                        <ul class="mt-4 list-disc list-inside space-y-2 text-slate-200">
+                            <li>Change Detection</li>
+                            <li>AI Explanations</li>
+                            <li>Visual Comparison</li>
+                        </ul>
+                    </div>
+                    <button onclick="showPage('before-after-page')" class="gradient-button mt-6 self-start text-white font-bold py-3 px-8 rounded-full shadow-lg">
+                        Start Analysis &rarr;
+                    </button>
+                </div>
+                <div class="card p-8 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold font-orbitron mb-4">Map-Based Analysis</h2>
+                        <p class="text-md text-slate-300">Analyze satellite data for specific locations with interactive mapping.</p>
+                        <ul class="mt-4 list-disc list-inside space-y-2 text-slate-200">
+                            <li>Location Search</li>
+                            <li>Time-based Analysis</li>
+                            <li>Interactive Maps</li>
+                        </ul>
+                    </div>
+                    <button onclick="showPage('map-analysis-page')" class="gradient-button mt-6 self-start text-white font-bold py-3 px-8 rounded-full shadow-lg">
+                        Start Analysis &rarr;
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Before/After Page Content (Hidden by default) -->
+        <div id="before-after-page" class="page-content container mx-auto px-4 md:px-0 py-16">
+            <h1 class="text-4xl font-bold text-white mb-8 font-orbitron">Before/After Image Analysis</h1>
+            <p class="text-lg text-slate-300 mb-12">Upload satellite images to detect and analyze changes over time using our classical model.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="card p-8 text-center">
+                    <h2 class="text-xl font-semibold mb-4">Before Image</h2>
+                    <p class="text-sm text-slate-400 mb-4">Upload a satellite image for before analysis.</p>
+                    <div class="border-2 border-dashed border-gray-500 rounded-lg p-12">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-12 w-12 text-primary-color" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                        </svg>
+                        <p class="mt-4 text-sm text-slate-400">Drag your image here, or click to browse</p>
+                        <button class="mt-4 gradient-button text-white font-bold py-2 px-6 rounded-full shadow-lg">
+                            Choose File
+                        </button>
+                    </div>
+                </div>
+                <div class="card p-8 text-center">
+                    <h2 class="text-xl font-semibold mb-4">After Image</h2>
+                    <p class="text-sm text-slate-400 mb-4">Upload a satellite image for after analysis.</p>
+                    <div class="border-2 border-dashed border-gray-500 rounded-lg p-12">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-12 w-12 text-primary-color" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                        </svg>
+                        <p class="mt-4 text-sm text-slate-400">Drag your image here, or click to browse</p>
+                        <button class="mt-4 gradient-button text-white font-bold py-2 px-6 rounded-full shadow-lg">
+                            Choose File
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-center mt-8">
+                <button class="gradient-button text-white font-bold py-4 px-12 rounded-full shadow-lg text-lg">
+                    Analyze Changes
+                </button>
+            </div>
+        </div>
+
+        <!-- Map Analysis Page Content (Hidden by default) -->
+        <div id="map-analysis-page" class="page-content container mx-auto px-4 md:px-0 py-16">
+            <h1 class="text-4xl font-bold text-white mb-8 font-orbitron">Map-Based Satellite Analysis</h1>
+            <p class="text-lg text-slate-300 mb-12">Analyze satellite imagery for specific locations and time periods with our deep learning models.</p>
+
+            <div class="card p-8">
+                <h2 class="text-2xl font-bold font-orbitron mb-6">Location & Time Selection</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-lg font-semibold mb-2">Select Location</h3>
+                        <div class="relative">
+                            <select id="location-select" class="w-full p-3 rounded-lg bg-gray-800 text-white border border-gray-700">
+                                <option value="" disabled selected>Choose from global locations</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold mb-2">Or Enter Custom Location</h3>
+                        <input type="text" placeholder="Enter location with coordinates (e.g., New York, 40.7128, -74.0060)" class="w-full p-3 rounded-lg bg-gray-800 text-white border border-gray-700">
+                        <p class="text-sm text-slate-400 mt-2">Format: City/Location, Latitude, Longitude</p>
+                    </div>
+                </div>
+                
+                <div class="mt-8">
+                    <h3 class="text-lg font-semibold mb-2">Time Range</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <select id="start-year-select" class="w-full p-3 rounded-lg bg-gray-800 text-white border border-gray-700">
+                            <option value="" disabled selected>Start Year</option>
+                        </select>
+                        <select id="start-month-select" class="w-full p-3 rounded-lg bg-gray-800 text-white border border-gray-700">
+                            <option value="" disabled selected>Start Month</option>
+                        </select>
+                        <select id="end-year-select" class="w-full p-3 rounded-lg bg-gray-800 text-white border border-gray-700">
+                            <option value="" disabled selected>End Year</option>
+                        </select>
+                        <select id="end-month-select" class="w-full p-3 rounded-lg bg-gray-800 text-white border border-gray-700">
+                            <option value="" disabled selected>End Month</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex justify-center mt-8">
+                    <button class="gradient-button text-white font-bold py-4 px-12 rounded-full shadow-lg text-lg">
+                        Analyze Location
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- About Page Content (Hidden by default) -->
+        <div id="about-page" class="page-content container mx-auto px-4 md:px-0 py-16">
+            <div class="card p-8">
+                <div class="flex flex-col items-center text-center mb-8">
+                    <div class="w-16 h-16 rounded-full bg-primary-color flex items-center justify-center font-bold text-gray-900 text-3xl mb-4">N</div>
+                    <h1 class="text-4xl font-bold font-orbitron">About NanSight</h1>
+                    <p class="text-lg text-slate-300 mt-4 max-w-2xl mx-auto">
+                        We're a team of passionate engineers and researchers dedicated to making satellite intelligence accessible to everyone through advanced AI technology.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                    <div class="card p-6">
+                        <h2 class="text-2xl font-bold font-orbitron mb-2">Our Mission</h2>
+                        <p class="text-md text-slate-300">
+                            To democratize satellite imagery analysis by providing powerful, AI-driven tools that enable researchers, analysts, and organizations to understand environmental changes and make informed decisions.
+                        </p>
+                    </div>
+                    <div class="card p-6">
+                        <h2 class="text-2xl font-bold font-orbitron mb-2">Our Vision</h2>
+                        <p class="text-md text-slate-300">
+                            A world where satellite intelligence is accessible to all, enabling better environmental monitoring, disaster response, and sustainable development through cutting-edge technology and user-friendly interfaces.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <h2 class="text-2xl font-bold font-orbitron mb-6">Technology & Capabilities</h2>
+                    <div class="flex flex-wrap justify-center gap-8">
+                        <div class="card p-4 flex-grow-0 flex-shrink-0 w-32 text-center">
+                            <div class="w-12 h-12 mx-auto bg-primary-color rounded-full mb-2"></div>
+                            <p>AI Models</p>
+                        </div>
+                        <div class="card p-4 flex-grow-0 flex-shrink-0 w-32 text-center">
+                            <div class="w-12 h-12 mx-auto bg-primary-color rounded-full mb-2"></div>
+                            <p>Data Pipelines</p>
+                        </div>
+                        <div class="card p-4 flex-grow-0 flex-shrink-0 w-32 text-center">
+                            <div class="w-12 h-12 mx-auto bg-primary-color rounded-full mb-2"></div>
+                            <p>API Integration</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const body = document.body;
+        const pages = document.querySelectorAll('.page-content');
+        const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const locations = ["New York City", "Tokyo", "London", "Sydney", "Dubai", "Rio de Janeiro", "Cairo", "Moscow", "Mumbai"];
+
+        /**
+         * Shows the requested page and hides all others.
+         * @param {string} pageId The ID of the page to show.
+         */
+        function showPage(pageId) {
+            // Hide all pages
+            pages.forEach(page => page.classList.remove('active'));
+
+            // Show the target page
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+
+            // Update the body background based on the page ID
+            body.classList.remove('bg-home', 'bg-dashboard', 'bg-before-after', 'bg-map-analysis', 'bg-about');
+            if (pageId === 'homepage') {
+                body.classList.add('bg-home');
+            } else if (pageId === 'dashboard-page') {
+                body.classList.add('bg-dashboard');
+            } else if (pageId === 'before-after-page') {
+                body.classList.add('bg-before-after');
+            } else if (pageId === 'map-analysis-page') {
+                body.classList.add('bg-map-analysis');
+                // Call the function to populate dropdowns when the map analysis page is shown
+                populateDropdowns();
+            } else if (pageId === 'about-page') {
+                body.classList.add('bg-about');
+            }
+        }
+
+        /**
+         * Populates the year, month, and location dropdowns.
+         */
+        function populateDropdowns() {
+            // Get the current year
+            const currentYear = new Date().getFullYear();
+            const startYearSelect = document.getElementById('start-year-select');
+            const endYearSelect = document.getElementById('end-year-select');
+
+            // Clear previous options to prevent duplicates
+            startYearSelect.innerHTML = '<option value="" disabled selected>Start Year</option>';
+            endYearSelect.innerHTML = '<option value="" disabled selected>End Year</option>';
+
+            // Populate the year dropdowns from 2010 to the current year
+            for (let i = 2010; i <= currentYear; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = i;
+                startYearSelect.appendChild(option.cloneNode(true));
+                endYearSelect.appendChild(option);
+            }
+
+            // Populate the month dropdowns
+            const startMonthSelect = document.getElementById('start-month-select');
+            const endMonthSelect = document.getElementById('end-month-select');
+
+            // Clear previous options to prevent duplicates
+            startMonthSelect.innerHTML = '<option value="" disabled selected>Start Month</option>';
+            endMonthSelect.innerHTML = '<option value="" disabled selected>End Month</option>';
+            
+            months.forEach((month, index) => {
+                const option = document.createElement('option');
+                option.value = index + 1; // Use 1-based index for month value
+                option.textContent = month;
+                startMonthSelect.appendChild(option.cloneNode(true));
+                endMonthSelect.appendChild(option);
+            });
+
+            // Populate the location dropdown
+            const locationSelect = document.getElementById('location-select');
+            
+            // Clear previous options to prevent duplicates
+            locationSelect.innerHTML = '<option value="" disabled selected>Choose from global locations</option>';
+
+            locations.forEach(location => {
+                const option = document.createElement('option');
+                option.value = location;
+                option.textContent = location;
+                locationSelect.appendChild(option);
+            });
+        }
+
+        // Initially show the homepage and populate dropdowns
+        document.addEventListener('DOMContentLoaded', () => {
+            showPage('homepage');
+            populateDropdowns();
+        });
+    </script>
+</body>
+</html>
